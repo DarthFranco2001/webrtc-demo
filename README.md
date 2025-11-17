@@ -1,70 +1,164 @@
-# Getting Started with Create React App
+# 🎥 LAN Video Call Project using Python, React, and WebRTC
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+This project implements a **one-to-one (P2P) video call application** using:
+- **Flask-SocketIO** (Python) as the signaling server  
+- **React.js** as the client application  
+- **WebRTC** for real-time audio and video transmission  
 
-## Available Scripts
+It works entirely on a **local area network (LAN)** without the need for external servers — ideal for lab environments, demos, or educational setups.
 
-In the project directory, you can run:
+---
 
-### `npm start`
+## 🧩 Project Structure
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```
+videoyvoz/
+├── server.py                 # Flask-SocketIO signaling server (Python)
+└── webrtc-demo/              # React client
+    ├── src/
+    │   ├── screens/
+    │   │   ├── HomeScreen.js
+    │   │   ├── CallScreen.js
+    │   │   └── RouteList.js
+    │   ├── App.js
+    │   └── index.js
+    └── package.json
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+---
 
-### `npm test`
+## ⚙️ Requirements
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Server (Python)
+- Python 3.10 or later  
+- Flask  
+- Flask-SocketIO  
+- gevent  
 
-### `npm run build`
+Install dependencies:
+```bash
+pip install flask flask-socketio gevent
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Client (React)
+- Node.js 18+  
+- npm (comes with Node)
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Install dependencies:
+```bash
+npm install
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+---
 
-### `npm run eject`
+## 🚀 How to Run the Project
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### 1️⃣ Start the signaling server
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+On the **main computer (server)**:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```bash
+cd C:\Users\franc\OneDrive\Escritorio\VideoyVoz
+python server.py
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Expected output:
+```
+* Running on http://0.0.0.0:9000
+```
 
-## Learn More
+---
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+### 2️⃣ Start the React clients
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+On **each computer** that will join the call:
 
-### Code Splitting
+```bash
+cd C:\videoyvoz\webrtc-demo
+npm start
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+This will open:
+```
+http://localhost:3000
+```
 
-### Analyzing the Bundle Size
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## 🌐 Network Configuration
 
-### Making a Progressive Web App
+- Both computers must be connected to the **same Wi-Fi network**.  
+- The server machine must have its network profile set to **Private**.  
+- If the server IP changes, update the following line in `src/screens/CallScreen.js`:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+```javascript
+const SIGNALING_URL = "http://<SERVER_LOCAL_IP>:9000";
+```
 
-### Advanced Configuration
+Example:
+```javascript
+const SIGNALING_URL = "http://192.168.100.16:9000";
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+To find your local IP address:
+```bash
+ipconfig
+```
 
-### Deployment
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+## 🧠 Usage
 
-### `npm run build` fails to minify
+1. Run the signaling server (`python server.py`).
+2. Start the React app on each client (`npm start`).
+3. Open `http://localhost:3000` in each browser.
+4. Enter:
+   - Different usernames for each computer (e.g. “Franco”, “Valeria”).
+   - The same room name (e.g. “demo”).
+5. Click **Join**.
+6. Allow camera and microphone access.
+7. Both local and remote video feeds should appear.
+8. If there’s no audio, click **Enable Audio**.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+---
+
+## 🛠️ Troubleshooting
+
+| Issue | Possible Cause / Fix |
+|--------|-----------------------|
+| No connection | Flask server not running or wrong IP in `SIGNALING_URL` |
+| Remote video not visible | Firewall blocking or duplicate offer/answer exchange |
+| No audio | Mic permission denied; click “Enable Audio” button |
+| “joined room” printed twice | Remove `<React.StrictMode>` from `index.js` |
+| IP changes each session | Run `ipconfig` and update `SIGNALING_URL` |
+
+---
+
+## 🧹 Stopping the Application
+
+In each terminal:
+```
+Ctrl + C
+```
+If prompted with:
+```
+Terminate batch job (Y/N)?
+```
+type **Y** and press Enter.
+
+---
+
+## 📘 Credits
+
+**Author:** Franco Castro Chaves  
+**University of Costa Rica – Data Transmission Laboratory**
+
+Based on WebRTC architecture with Flask-SocketIO and React.  
+Modified and documented for academic and demonstrative use.
+
+---
+
+## 📄 License
+
+This project is distributed for educational purposes.  
+You are free to modify, share, and adapt it with proper attribution.
